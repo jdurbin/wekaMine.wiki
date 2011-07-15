@@ -1,1 +1,0 @@
-wekaMine is a system for exploring machine learning algorithms and parameters. It aims to make using weka easier, both from the command line, and programmatically from Groovy.
