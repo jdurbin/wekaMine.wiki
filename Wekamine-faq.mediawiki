@@ -1,0 +1,75 @@
+== How are the NULL values in the clinical data handled? ==
+The associated samples are dropped by pipeline.cleanUpInstances().   Samples with missing *class* values are dropped.   Missing attribute values in the data file are passed on to the weka classifer to handle as it sees fit.
+
+== How are the performance measures computed? ==
+For wekaMine these are the standard #true/false positives, precision / recall, area under ROC measures as computed by weka. For wmClassify these are computed  explicitly by wm code. 
+
+== How are the performance measures combined across folds? ==
+
+''wekaMine produces a single line for each classifier / output variable pairing. How are the performance measures combined across folds?''
+
+This is handled in Evaluation2.java, which is wekaMine's hacked version of Weka's Evaluation.java.  You can find this in durbinlib/src/.
+
+The statistics are computed directly from the total confusion matrix.  Across n-folds you will have a certain number of TP, FP, TN, FN.   From those totals one can compute an overall precision, recall, etc.
+
+The roc is computed by taking all of the test-set predictions, across n-folds, and varying a threshold cutoff (The predictions are stored as a confidence value for each class, and that confidence cutoff is varied).  At each point it will generate a new confusion matrix based on these calls from which it can compute sensitivity and specificity (or equivalent, I don't recall the exact measure they use) for each point.  The area under the curve for all of these points is returned.
+
+Note that for a pure SVM (SMO), this roc will be degenerate as there will only be points with confidence 1 or 0.   To get a reasonable roc curve you can run SMO with a logistic model fit to the outputs (with -M option to SMO), and this will give you a smoother confidence measure on which to base an ROC curve.
+
+== How are the weights in *.features.csv combined across folds? ==
+
+''The *.features.csv results file displays the weighting of important features as selected by the filter specified in the atSearch/atEval parameters up to a maximum of numAttributes features. How are these weights combined across folds?'' 
+
+As always, to not cheat,  the supervised filtering is done on the training data only.  Currently,  weight to be displayed in .features.csv for each feature is picked to be the maximum across the filterings from every fold.
+
+That choice came out of a discussion that no one remembers, so I can't really justify it.  Better would probably be a weighted average across folds.   In any case, this is just a temporary hack.  It was a cheap proxy for the "classifier" features, the idea being that the attributes that went into the best classifier might be better attributes than you would get by just running wmAttributeSelection on the full dataset.  What we ultimately want, though, are the weights extracted from the classifier itself somehow.  This is going to take some time to fully realize because each algorithm will have to be interpreted separately.   Linear SVM weights are simple, and you can pull those out with wmModelInfo on a trained model.  I've added a variance based measure of feature importance to RandomForest (see clog for reference), so we can extract feature weights out of those.   For non-linear SVM's, though, we'll have to think about what we want to do.
+
+So, to summarize.  There are four ways we are or are planning to allow extraction of feature weights:
+
+#  Run wmAttributeSelection on a dataset, read off the weights.  If you just want to know the information gain or other such ranking of attributes, this is the way to go.
+#  Build a model (e.g. from a wekaMine result file), and run wmModelInfo to get some kind of classifier attributes for some classifiers.
+#  Extract them from a wekaMine run features file.  This will be the max across folds from attribute selection.
+#  Get classifier attribute weights out of the features.csv file.
+
+4 is not implemented yet, but when it is, it will replace 3, which is just a cheap proxy for 4.
+
+== Does numAttributes in the .cfg file limit the number of features passed to the classifier, or just the number of features reported in.features.csv? ==
+numAttributes is passed to the feature selector to tell it how many attributes to return, and only those attributes are used in subsequent training of the classifier.   As always, attribute selection is done on training set only, and the test set is merely limited to those pre-selected attributes.   If numAttributes is -1, the attributeSelector can decide for itself how many to return.   Most return all of the attributes in this case, as it happens.
+
+Note that, wekaMine has a command line option, -m, to set the number of attributes to actually output in the *.features.csv file.  This number is independent of numAttributes specified in the config and does *not* influence the number of attributes the classifier sees in any way, it's just a cap on how many get reported. 
+
+== Cut-off discretization? What happens to values in between cutoffs?==
+
+''Median- discretization makes sense: a real-valued response variable is thresholded at the mediam/quartile value to produce a binary response. In the case of the median, this yields a balanced dataset where the number of positive and negative examples is equal. The cut-off discretization is specfied as a (low;high) pair. All values below low are specified as the negative class, all values above the high -- positive class. What happens to the values in-between?''
+
+They go away.   Those samples are not included in the experiment (i.e. neither attribute selection nor classifier training will see these samples).   One way to look at this is to say that the pipeline simply abstains on any of those samples.  It refuses to make a prediction.   Abstained performance is often better than on the full set.   In a clinical setting, it can be more useful to be 95% accurate on a subset of samples than 85% accurate on all of them.  Also, sometimes clinicians (or any user really) has some a priori idea of the binary response they are interested in or think will be fruitful.  Often clinicians are splitting data on whole number intervals (1 year, 3 years, etc.) that may not correspond to any convenient statistic in the data.   
+
+Note that currently wekaMine assumes that discretization is binary.   You can have any number of classes for a nominal variable in your clinical data, but at the moment if you have wekaMine discretize a real value, it has to be binary.  This is a limitation that will be lifted when time is found to work on it.  So in the future you can specify  k partitions of a real-valued response variable.
+
+== What is the number in the *.samples.csv file associated with the samples? ==
+
+sampleID~true class;predicted class;prediction confidence (probability).
+
+== How is the probability computed from something like an SVM confidence score? ==
+
+We should call it a "confidence" since it may not be a probability.  What it is will depend on the algorithm.  It will always be between 0 and 1.  For pure SVM, it will be 0 or 1!  You can run SMO with -M option to fit a logistic model on the outputs, and this gives an actual probability estimate, though I have not verified how calibrated it is (on my todo is to evaluate calibration of all of these across algorithms. 
+
+So that's the answer for SMO.  Each algorithm may have a different interpretation, but they are all required to output some kind of confidence (internally it's called distributionForInstance).
+
+== What is the difference between wekaMine and wmSaveModel? ==
+
+wekaMine evaluates lots of models to find the best one.  wmSaveModel trains one single model on the entire dataset that can then be used to classify new data.
+
+wekaMine is an automated pipeline that aims to make it easy to evaluate a wide range of models (discretizations, attribute selectors, classifiers, parameters) as easily as running a single cross validation experiment.  My typical wekaMine run evaluates 1000 combinations of parameters.  The config file makes it easy to specify these experiments as well as to document them.   Another way to say this, wekaMine is for finding the best model. The wm* scripts are for applying the best model somehow.
+
+wmSaveModel should probably be renamed to wmTrain, and it does what you say it does.  One nice feature of wmSaveModel is that it gives you a number of ways to specify the model to train: on the command line, by taking one result out of a wekaMine result file, or from a config file.   It can build a bunch of models as easily as building one.
+
+== I need access to the features selected in each fold as well as the model trained for each fold. How do I go about doing that?==
+
+The easiest way is probably to manually split the data into training/test subsets. Run wmAttributeSelection on each split to determine the features selected, run wmSaveModel on the same dataset to produce the classifier model. 
+
+Note that wmFilter is for unsupervised transformations (including but not limited to attribute selection). wmAttributeSelection is for supervised attribute selection, where you need to know the class attribute.
+
+== If wmAttributeSelection and wmSaveModel are given the same model desription, will they train on the same features? ==
+
+If wmAttributeSelection is used a a pre-processing step before calling wmSaveModel, it will produe the same results as running wmSaveModel with the attribute selection as part of it's model description.   That is, you have two choices for attribute selection here.  Generate a new attribute-selected data file and pass that to wmSaveModel with no attribute seletion specified for wmSaveModel, or pass the full data file to wmSaveModel and specify the attribute selection in it's config (or line).   Either way should have same result.
