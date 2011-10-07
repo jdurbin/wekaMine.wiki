@@ -1,0 +1,145 @@
+== Other Documentation ==
+In addition to this documentation, you should have a look at:
+
+* [[wekaMine FAQ]]  Frequently Asked Questions
+* [[wekaMine Config]] Documentation for the config file. 
+* [[wekaMine Cluster Jobs]] - Information about running big wekaMine batches on the cluster.
+
+== wekaMine==
+
+wekaMine is a collection of scripts, java library functions, and modifications to weka to enable large scale exploration of machine learning algorithms and their parameters.   While written for working with cancer genomics datasets, with the exception of the scripts that read to and from bio-integrator databases, wekaMine is not specific to cancer or genomics.    wekaMine can be used as a stand alone bulk pipeline (wekaMine), as a set of scripts that can be run individually (wmFilter, wmSelectAttributes, etc.).   wekaMine is also meant to be called as library functions from within java, groovy, or jython code (e.g. for a web service or to implement complex meta-classifier algorithms).  The major things wekaMine buys you compared to just using weka directly are:
+
+* Convenience.  Much easier to run experiments with wekaMine than via weka command line interface. 
+* A flexible config file that lets you compactly specify very large sets of experiments over attribute selectors, classifiers, discretizations, and parameters. 
+* Standardized basic pipeline. 
+* '''Additional discretizers, attribute selectors, and other additions/improvements to Weka algorithms. ''' 
+* '''Per-sample and feature score outputs.''' 
+* Lots of sugar for [[wekaMineCoding | working with Weka from code.]]
+* A way to save serialized models, including feature selections, and use them automatically with new data.
+
+Writing a wrapper, or allowing me to write one for you, for some non-weka or non-java algorithm also buys you lots of functionality, such as the ability to easily try your algorithm in various meta-algorithms, including classifier driven feature selection search, boosting algorithms, bagging, and so on, all for free once wrapped.    Wrapping non-java classifiers to be used by wekaMine is much easier than it sounds, so please contact me (kdurbin@ucsc.edu) before deciding it isn't worth the effort.
+
+== wm scripts == 
+
+wekaMine and wm* scripts can work off of the''' [[wekaMine Config]]''' file that specifies the algorithms used, class attributes, and other details.   '''All scripts will print out help with the -h option.''' That is the best place to look for the full set of options. 
+
+; wekaMine: a stand-alone pipeline to evaluate all the combinations of attribute selectors, classifiers, etc.,  specified in the config file.  Outputs three files: summary performance measures (one line per experiment), feature scores (one line per experiment), and per sample classifications (one line per experiment).    Note that discretization, attribute selection, etc. are bundled into this script.  wekaMineDiscretize, etc. are purely for unbundling these steps for various purposes.  wekaMine generates a list of cluster jobs with -k option. 
+; wmSaveModel (will be changed to wmTrain): creates and saves a classifier model for use in classifying future instances.   Can save model based on config file, or from a line from the summary performance measures file (i.e. so you can create a model based on the best classifier from a big experiment).   Model knows about the subset of attributes reported from feature selection and discretization cutoffs (either manually supplied or computed).  With -T option, wmSaveModel can automatically pick the top model out of a results file and build that model. 
+; wmClassify: uses a wekaMine model to classify some set of new instances.   Will trim features to match feature subset in model and add features with missing values as needed to match the saved model.   Applies the discretization cutoffs derived in wmSaveModel.  
+; wmFilter: applies an arbitrary weka filter to a tab file and outputs filtered tabfile.  Filters can include discretization, unsupervised attribute selection, normalization, and so on.  
+; wmSelectAttributes: applies specified supervised attribute selection to input.   Can output reduced dataset and/or list of feature weights.  
+; [[csvsql]]:  Allows one to perform arbitrary sql statements on CSV files, including joins of related files.  Not specifically a wekaMine script, but useful for examining wekaMine csv outputs.
+
+= Installation =
+
+Installation is in three parts:  setup environment variables, clone [[durbinlib]] from github, clone wekaMine scripts from github.
+
+== Setting up Environment Variables ==
+The only dependencies for wekaMine are a newish version of Java (1.6 or later), a newish version of [http://ant.apache.org/ Ant] (1.7 or later) and a newish version of [http://groovy.codehaus.org/ Groovy] (1.6 or later).   You can install these on your own machine wherever you like, just make sure all three are in your path.  On soe machines you can pick up the appropriate environment settings by sourcing one of these files:
+
+* '''Inside (tcga1):'''  /inside/home/common/jvmtools.sh 
+* '''genome-cancer-su2c.cse.ucsc.edu:'''  /data/home/common/share/jvmtools.sh
+* '''cancer2.cse.ucsc.edu:''' /data/home/common/jvmtools.sh
+* '''swarm, hgwdev:''' /cluster/bin/jvmtools/jvmtools.sh
+* '''Stuart-lab machines:''' /projects/sysbio/etc/stuartlab-init.sh
+
+== Clone durbinlib from github ==
+Clone and build durbinlib.jar:
+<pre>
+git clone git://github.com/jdurbin/durbinlib.git
+cd durbinlib
+ant install
+</pre>
+The install should build durbinlib.jar and copy it and all required 3rd party jars, including weka, to ~/.groovy/lib/.  ~/.groovy/lib will be created if it does not exist.  By default, Groovy searches ~/.groovy/lib and adds all .jar files there to it's classpath.
+
+== Clone wekaMine scripts from github ==
+
+Install base scripts somewhere and add it to your path:
+<pre>
+mkdir source
+cd source
+git clone git://github.com/jdurbin/wekaMine.git
+export PATH=$PATH:source/wekaMine/
+</pre>
+
+= HOW TO Examples =
+
+==Example files/cfg ==
+One of the easiest ways to get started is to walk through a working example.  A working example is available on github:
+
+<pre>
+git clone git://github.com/jdurbin/wekaMineExample.git
+</pre>
+
+The README in that directory will walk you through commands that you can run unaltered on the example directory.  The sections below roughly parallel the README examples.
+
+==Evaluating Models==
+Run series of experiments in an automated pipeline to try different algorithims, feature selectors, parameters, etc.  The config file used in this example can be seen [[vijver.cfg | here]].
+<pre>
+wekaMine -d ./data/vijver2002.tab -i ./data/vijver2002.clinical.tab -c ./cfg/vijver2002.cfg -o results/vijver 
+</pre>
+
+This will handle everything needed to perform cross-validated experiments, including performing attribute selection only on training samples in each fold.  The results will be written to three files:
+
+* vijver-1.0.summary.csv    One line per experiment, giving algorithms and parameters followed by performance measures. 
+* vijver-1.0.features.csv      One line per experiment giving attribute selection feature scores for each attribute aggregated across CV folds. 
+* vijver-1.0.samples.csv      One line per experiment giving samples, the class called in testing fold, and the confidence associated with that call. 
+
+
+'''To create a list of cluster jobs''' that will divide the work up into k-experiments each, simply run wekaMine with the -k option and pipe the job list to a file:
+
+<pre>
+wekaMine -d ./data/vijver2002.tab -i ./data/vijver2002.clinical.tab -c ./cfg/vijver2002.cfg -o results/vijver -k 20 > job.list 
+</pre>
+
+Each job will write to a separate .csv file which can then be concatenated into list if desired.  Additional details about running on cluster can be found here [[WekaMine_Cluster_Jobs]]
+
+== Saving (Training) a Model == 
+Once you've run an experiment to evaluate a range of models and parameters, you may want to pick out the best performing combination of algorithms and parameters and train an instance of that model to be used to classify new data.  One way to pick out the best model, the one with the highest ROC, is like:
+<pre>
+wmGetBestModel -R results/vijver-1.0.summary.csv > results/topResult.csv
+</pre> 
+You can then use that best model description to train a classifier on all of the data and save the trained model to a file like: 
+<pre>
+wmSaveModel -R results/topResult.csv -d ./data/vijver2002.tab -i ./data/trainingDir/vijver2002.clinical.tab -o models/top 
+</pre>
+This will save a binary classifier model called "top.wmm".   You can create a similar -R file composed of lines selected out of vijver-1.0.summary.csv using some other evaluation script if you like.  Note that wmSaveModel will build models for all the results in the -R file, so if there are 10 result lines in that file, it will build ten models (numbered 0..9).  
+
+'''OR''' you can cut out the middle step and let wmSaveModel pick the top model directly from the summary.csv by giving it the -T (for TopModel) option
+<pre>
+wmSaveModel -T -R results/vijver-1.0.summary.csv -d ./data/vijver2002.tab -i ./data/vijver2002.clinical.tab -o models/top
+</pre> 
+
+'''OR''' you can specify the parameters of the classifier to build on the command line.  Essentially you can copy the parts of a summary line up to the * and feed it in the command line directly like:
+<pre>
+wmSaveModel \
+-E 'durbin.weka.FisherLDEval,weka.attributeSelection.Ranker,-1,weka.classifiers.bayes.NaiveBayes,TIMEsurvival,nominal,data/vijver2002.tab'  \
+-d ./data/vijver2002.tab -i ./data/vijver2002.clinical.tab -o models/top 
+</pre>
+If you don't want to perform attribute selection, you can put "none" in the Eval and Ranker slots. 
+
+This latter form can be useful if the classifier description is generated by some process outside of wekaMine.  
+
+A more rare use case is to drive wmSaveModel from a config file, but you can do it.  As with the -R option, when you give it a config file with -c, it will generate models for ALL the classifiers specified in the config.  This can be dangerous, since it's easy for a config to specify thousands of possible models! 
+
+However the model is specified, the binary classifier created by wmSaveModel, in this example "top.wmm", will contain all the information needed to apply this model to a completely new dataset.  This includes the discretization cutoffs, normalization (unsupervised), the subset of attributes used, and the classifier.  The size of the binary model file will generally be proportional to the number of attributes actually used by the model (i.e. after feature selection).  If you use all of the attributes on a gene expression dataset, the model size can be a couple of MB.  If you use a couple hundred attributes, it can be in the kB.
+
+== Classifying Data With a Model == 
+
+To classify some data of unknown class,  you execute a command like: 
+<pre>
+wmClassify -m models/top.0.wmm -d testdata/newdata.tab > results.txt
+</pre>
+
+The output will go to stdout (run messages are sent to stderr), one line per sample containing:
+
+sampleName,probabilityClass1,...,probabilityClassN,class called. 
+
+If you actually know the class and are just validating, you can give wmClassify the metadata file like this:
+<pre>
+wmClassify -m models/top.0.wmm -d data/validationdata.tab -i data/validationmetadata.tab > results.txt
+</pre>
+
+This will output lines in this format:
+
+sampleName,probabilityClass1,...,probabilityClassN,class called, actualClass
