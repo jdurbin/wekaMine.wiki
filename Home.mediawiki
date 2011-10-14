@@ -1,11 +1,11 @@
-== Other Documentation ==
+= Other Documentation =
 In addition to this documentation, you should have a look at:
 
 * [[wekaMine FAQ]]  Frequently Asked Questions
 * [[wekaMine Config]] Documentation for the config file. 
 * [[wekaMine Cluster Jobs]] - Information about running big wekaMine batches on the cluster.
 
-== wekaMine==
+= wekaMine=
 
 wekaMine is a collection of scripts, java library functions, and modifications to weka to enable large scale exploration of machine learning algorithms and their parameters.   While written for working with cancer genomics datasets, with the exception of the scripts that read to and from bio-integrator databases, wekaMine is not specific to cancer or genomics.    wekaMine can be used as a stand alone bulk pipeline (wekaMine), as a set of scripts that can be run individually (wmFilter, wmSelectAttributes, etc.).   wekaMine is also meant to be called as library functions from within java, groovy, or jython code (e.g. for a web service or to implement complex meta-classifier algorithms).  The major things wekaMine buys you compared to just using weka directly are:
 
@@ -19,7 +19,7 @@ wekaMine is a collection of scripts, java library functions, and modifications t
 
 Writing a wrapper, or allowing me to write one for you, for some non-weka or non-java algorithm also buys you lots of functionality, such as the ability to easily try your algorithm in various meta-algorithms, including classifier driven feature selection search, boosting algorithms, bagging, and so on, all for free once wrapped.    Wrapping non-java classifiers to be used by wekaMine is much easier than it sounds, so please contact me (kdurbin@ucsc.edu) before deciding it isn't worth the effort.
 
-== wm scripts == 
+= wm scripts = 
 
 wekaMine and wm* scripts can work off of the''' [[wekaMine Config]]''' file that specifies the algorithms used, class attributes, and other details.   '''All scripts will print out help with the -h option.''' That is the best place to look for the full set of options. 
 
