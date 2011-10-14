@@ -4,19 +4,18 @@ This is probably easiest to see with an example.   Consider a set of experiments
 look at SMO using the default kernel trying three different -C values.   Additionally, we want to try FisherLD and InformationGain as attribute selectors.   A config file for this might look like:
 
  <nowiki>
-expand{
+  expand{
 
-    eval = ['durbin.weka.FisherLDEval','weka.attributeSelection.InfoGainAttributeEval']
-    search = ['weka.attributeSelection.Ranker']
+      eval = ['durbin.weka.FisherLDEval','weka.attributeSelection.InfoGainAttributeEval']
+      search = ['weka.attributeSelection.Ranker']
 
-    classifier = ['weka.classifiers.functions.SMO -M -C {1,3,1} -L 0.0001 -P 1.0E-12 -N 0 -V -1 -W 1]
+      classifier = ['weka.classifiers.functions.SMO -M -C {1,3,1} -L 0.0001 -P 1.0E-12 -N 0 -V -1 -W 1]
 
-    classAttribute = [PLATINUM_FREE_INTERVAL_MONTHS,TIMESurvival]
+      classAttribute = [PLATINUM_FREE_INTERVAL_MONTHS,TIMESurvival]
 
-    discretization = [median]
+      discretization = [median]
 
-    experiments = [      
-	'$atEval,$atSearch,$numAttributes,$classifier,$classAttr,$discretization'
-    ]  
-}
-</nowiki>
+      experiments = [      
+	  '$atEval,$atSearch,$numAttributes,$classifier,$classAttr,$discretization'
+      ]  
+  }
