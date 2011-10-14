@@ -3,7 +3,7 @@
 This is probably easiest to see with an example.   Consider a set of experiments where we look at TIMESurvival and PLATINUM_FREE_INTERVAL_MONTHS.  Say we want to 
 look at SMO using the default kernel trying three different -C values.   Additionally, we want to try FisherLD and InformationGain as attribute selectors.   A config file for this might look like:
 
-<pre>
+<nowiki>
 expand{
 
     eval = ['durbin.weka.FisherLDEval','weka.attributeSelection.InfoGainAttributeEval']
@@ -19,4 +19,4 @@ expand{
 	'$atEval,$atSearch,$numAttributes,$classifier,$classAttr,$discretization'
     ]  
 }
-</pre>
+</nowiki>
