@@ -35,13 +35,7 @@ wekaMine and wm* scripts can work off of the''' [[wekaMine Config]]''' file that
 Installation is in three parts:  setup environment variables, clone [[durbinlib]] from github, clone wekaMine scripts from github.
 
 == Setting up Environment Variables ==
-The only dependencies for wekaMine are a newish version of Java (1.6 or later), a newish version of [http://ant.apache.org/ Ant] (1.7 or later) and a newish version of [http://groovy.codehaus.org/ Groovy] (1.6 or later).   You can install these on your own machine wherever you like, just make sure all three are in your path.  On soe machines you can pick up the appropriate environment settings by sourcing one of these files:
-
-* '''Inside (tcga1):'''  /inside/home/common/jvmtools.sh 
-* '''genome-cancer-su2c.cse.ucsc.edu:'''  /data/home/common/share/jvmtools.sh
-* '''cancer2.cse.ucsc.edu:''' /data/home/common/jvmtools.sh
-* '''swarm, hgwdev:''' /cluster/bin/jvmtools/jvmtools.sh
-* '''Stuart-lab machines:''' /projects/sysbio/etc/stuartlab-init.sh
+The only dependencies for wekaMine are a newish version of Java (1.6 or later), a newish version of [http://ant.apache.org/ Ant] (1.7 or later) and a newish version of [http://groovy.codehaus.org/ Groovy] (1.6 or later).   You can install these on your own machine wherever you like, just make sure all three are in your path.  
 
 == Clone durbinlib from github ==
 Clone and build durbinlib.jar:
