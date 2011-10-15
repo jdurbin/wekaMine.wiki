@@ -1,6 +1,7 @@
 #wekaMineConfig#
 ##wekaMineExperiments ##
 A wekaMine config file documents one or more experiments.  An experiment has the following fields:
+
  * classifier  (e.g. SMO, etc.)
  * attributeEvaluation (e.g. InformationGain)
  * attributeSearch  (e.g. Ranker)
@@ -103,7 +104,7 @@ expand{
     // exactly the kind of string weka expects.  Weka needs quotes around the -K parameter to isolate the kernel 
     // options, and so we have to put quotes in our classifier string here. 
     classifier = [
-        'weka.classifiers.functions.SMO -M -C {1,3,1} -L 0.0001 -P 1.0E-12 -N 0 -V -1 -W 1 -K \"$kernel\"',
+        'weka.classifiers.functions.SMO -M -C {1,3,1} -L 0.0001 -P 1.0E-12 -N 0 -V -1 -W 1 -K "$kernel"',
         'weka.classifiers.trees.J48 -C 0.25 -M 2',
         'weka.classifiers.trees.RandomForest -I 2 -K 0 -S 1',
         'weka.classifiers.misc.HyperPipes',
