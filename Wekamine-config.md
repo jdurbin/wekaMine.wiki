@@ -1,14 +1,12 @@
 #wekaMineConfig#
-
 ##wekaMineExperiments ##
 A wekaMine config file documents one or more experiments.  An experiment has the following fields:
-
-* classifier  (e.g. SMO, etc.)
-* attributeEvaluation (e.g. InformationGain)
-* attributeSearch  (e.g. Ranker)
-* numAttributes for attribute evaluator to return. 
-* class Attribute (e.g. TIMEsurvival) 
-* discretization (e.g. median, quartile, TedDichotomizer, etc.) 
+ * classifier  (e.g. SMO, etc.)
+ * attributeEvaluation (e.g. InformationGain)
+ * attributeSearch  (e.g. Ranker)
+ * numAttributes for attribute evaluator to return. 
+ * class Attribute (e.g. TIMEsurvival) 
+ * discretization (e.g. median, quartile, TedDichotomizer, etc.) 
 
 Each of these fields can have a wide range of parameters and even include whole other algorithms.   For example, support vector machines have a variety of parameters, and also a variety of kernel algorithms to choose from.  Boosting classifiers are meta-classifiers, and specify whole other classifiers as one of their parameters.    The range of possible combinations explodes very quickly.   In order to help keep this multi-dimensional search through algorithm space manageable, wekaMine implements a string substituion configuration file.  
 
@@ -32,7 +30,7 @@ expand{
 
     classifier = ['weka.classifiers.functions.SMO -M -C {1,3,1} -L 0.0001 -P 1.0E-12 -N 0 -V -1 -W 1']
 
-    classAttribute = [PLATINUM_FREE_INTERVAL_MONTHS,TIMESurvival]
+    classAttribute = ['PLATINUM_FREE_INTERVAL_MONTHS','TIMESurvival']
 
     discretization = [median]
 
@@ -60,19 +58,15 @@ weka.attributeSelection.InfoGainAttributeEval,weka.attributeSelection.Ranker,wek
 ```
 
 So in this case, our config file expanded to 12 experiments.
-
 ### Special keywords ###
-
 Specifying "none" as the classifier does attribute selection only.  
 Specifying "none" as the discretization similarly performs no discretization.
 
 One can give explicit discretization cutoffs, for example here are three different cutoffs to try:
 
-discretization = ['5;10','4.5;5','4;12']
-
+`discretization = ['5;10','4.5;5','4;12']`
 ### Parameters ###
 Not all parameters vary with the experiment.  For parameters that are global, the wekaMine config file has a second section "params", which looks like:
-
 ```groovy
 params{
   allowNegativeClass = false
@@ -80,11 +74,9 @@ params{
   //prefilter ="BRAF1,<1"
 }
 ```
-
 ### More Realistic Example ###
 
 A more realistic example follows.  In this example we are trying a variety of SMO kernels, a variety of classifier algorithms, a variety of attribute selectors, several discretizations, over several class attributes.   This configuration file specifies over 300 separate experiments.  
-
 ```groovy
 // An actual working configuration example..
 // 
@@ -156,9 +148,7 @@ params{
 	cvSeed = -1
 }
 ```
-
 ### Future improvements ###
-
 Pretty soon I plan to make changes to the code to eliminate the need to put quotes around every list entry, since that's kind of a pain.  
 
 There is also a fair chance that the params{} section will go away because I'd like the parameters to be per/experiment values too.  However, to keep the experiment spec from growing into an even longer list of obligatory terms, I'll probably replace the experiment line with key-value map so that you can include just the things you use and 
