@@ -1,6 +1,6 @@
-= wekaMineConfig =
+#wekaMineConfig#
 
-== wekaMineExperiments ==
+##wekaMineExperiments ##
 A wekaMine config file documents one or more experiments.  An experiment has the following fields:
 
 * classifier  (e.g. SMO, etc.)
@@ -10,10 +10,9 @@ A wekaMine config file documents one or more experiments.  An experiment has the
 * class Attribute (e.g. TIMEsurvival) 
 * discretization (e.g. median, quartile, TedDichotomizer, etc.) 
 
-Each of these fields can have a wide range of parameters and even include whole other algorithms.   For example, support vector machines have a variety of parameters, and also a variety of kernel algorithms to choose from.  Boosting classifiers are meta-classifiers, and specify whole other classifiers as one of their parameters.    The range of possible
-combinations explodes very quickly.   In order to help keep this multi-dimensional search through algorithm space manageable, wekaMine implements a string substituion configuration file.  
+Each of these fields can have a wide range of parameters and even include whole other algorithms.   For example, support vector machines have a variety of parameters, and also a variety of kernel algorithms to choose from.  Boosting classifiers are meta-classifiers, and specify whole other classifiers as one of their parameters.    The range of possible combinations explodes very quickly.   In order to help keep this multi-dimensional search through algorithm space manageable, wekaMine implements a string substituion configuration file.  
 
-== wekaMineConfigFile ==
+## wekaMineConfigFile ##
 
 This file has a few basic principles:
 
@@ -21,12 +20,11 @@ This file has a few basic principles:
 * Keyword:  Any word beginning with a $ is a keyword and will attempt to be expanded from previously defined terms. 
 * Range:   Any pair of braces is assumed to contain a start, stop, and increment to define a range of values, like:  {start,stop,increment}
 
-=== Example ===
+### Example ###
 
-This is probably easiest to see with an example.   Consider a set of experiments where we look at TIMESurvival and PLATINUM_FREE_INTERVAL_MONTHS.  Say we want to 
-look at SMO using the default kernel trying three different -C values.   Additionally, we want to try FisherLD and InformationGain as attribute selectors.   A config file for this might look like:
+This is probably easiest to see with an example.   Consider a set of experiments where we look at TIMESurvival and PLATINUM_FREE_INTERVAL_MONTHS.  Say we want to look at SMO using the default kernel trying three different -C values.   Additionally, we want to try FisherLD and InformationGain as attribute selectors.   A config file for this might look like:
 
-<pre>
+```groovy
 expand{
 
     eval = ['durbin.weka.FisherLDEval','weka.attributeSelection.InfoGainAttributeEval']
@@ -42,11 +40,11 @@ expand{
 	'$atEval,$atSearch,$numAttributes,$classifier,$classAttr,$discretization'
     ]  
 }
-</pre>
+```
 
 This configuration file would produce the following list of experiments:
 
-<pre>
+```
 durbin.weka.FisherLDEval,weka.attributeSelection.Ranker,weka.classifiers.functions.SMO -C 1 -L 0.0001 -P 1.0E-12 -N 0 -V -1 -W 1,200,PLATINUM_FREE_INTERVAL_MONTHS,median
 durbin.weka.FisherLDEval,weka.attributeSelection.Ranker,weka.classifiers.functions.SMO -C 2 -L 0.0001 -P 1.0E-12 -N 0 -V -1 -W 1,200,PLATINUM_FREE_INTERVAL_MONTHS,median
 durbin.weka.FisherLDEval,weka.attributeSelection.Ranker,weka.classifiers.functions.SMO -C 3 -L 0.0001 -P 1.0E-12 -N 0 -V -1 -W 1,200,PLATINUM_FREE_INTERVAL_MONTHS,median
@@ -59,11 +57,11 @@ weka.attributeSelection.InfoGainAttributeEval,weka.attributeSelection.Ranker,wek
 weka.attributeSelection.InfoGainAttributeEval,weka.attributeSelection.Ranker,weka.classifiers.functions.SMO -C 1 -L 0.0001 -P 1.0E-12 -N 0 -V -1 -W 1,200,TIMESurvival,median
 weka.attributeSelection.InfoGainAttributeEval,weka.attributeSelection.Ranker,weka.classifiers.functions.SMO -C 2 -L 0.0001 -P 1.0E-12 -N 0 -V -1 -W 1,200,TIMESurvival,median
 weka.attributeSelection.InfoGainAttributeEval,weka.attributeSelection.Ranker,weka.classifiers.functions.SMO -C 3 -L 0.0001 -P 1.0E-12 -N 0 -V -1 -W 1,200,TIMESurvival,median
-</pre>
+```
 
 So in this case, our config file expanded to 12 experiments.
 
-=== Special keywords ===
+### Special keywords ###
 
 Specifying "none" as the classifier does attribute selection only.  
 Specifying "none" as the discretization similarly performs no discretization.
@@ -72,22 +70,22 @@ One can give explicit discretization cutoffs, for example here are three differe
 
 discretization = ['5;10','4.5;5','4;12']
 
-=== Parameters ===
+### Parameters ###
 Not all parameters vary with the experiment.  For parameters that are global, the wekaMine config file has a second section "params", which looks like:
 
-<pre>
+```groovy
 params{
   allowNegativeClass = false
   cvFolds = 5
   //prefilter ="BRAF1,<1"
 }
-</pre>
+```
 
-=== More Realistic Example ===
+### More Realistic Example ###
 
 A more realistic example follows.  In this example we are trying a variety of SMO kernels, a variety of classifier algorithms, a variety of attribute selectors, several discretizations, over several class attributes.   This configuration file specifies over 300 separate experiments.  
 
-<pre>
+```groovy
 // An actual working configuration example..
 // 
 // time ./wekaMine/wekaMine -d ./data/vijver2002.tab -i ./data/vijver2002.clinical.tab -c ./cfg/vijver2002.cfg -m 200  -o ./results/vijver  
@@ -157,17 +155,16 @@ params{
 	// -1 seed means seed with time clock...
 	cvSeed = -1
 }
-</pre>
+```
 
-=== Future improvements ===
+### Future improvements ###
 
 Pretty soon I plan to make changes to the code to eliminate the need to put quotes around every list entry, since that's kind of a pain.  
 
 There is also a fair chance that the params{} section will go away because I'd like the parameters to be per/experiment values too.  However, to keep the experiment spec from growing into an even longer list of obligatory terms, I'll probably replace the experiment line with key-value map so that you can include just the things you use and 
 in any order.  Something like:
 
-<pre>
-
+```groovy
  cvFolds = ['5','10']
  experiments = [
       classifier=$classifier
@@ -175,12 +172,11 @@ in any order.  Something like:
       discretization=$discretization
       cvFolds=$cvFolds
     ]  
-</pre>
+```
 
 Or, perhaps even better, I will replace it with a linear sequence of steps, denoted by type, like:
 
-<pre>
-
+```
 experiments= [
     filter: $normalization, 
     filter:$discretization,
@@ -189,6 +185,6 @@ experiments= [
     attrSearch.numAttributes: $numAttributes,
     classifier: $classifier,
     classifier.classAttribute: $classAttribute]
-</pre>
+```
 
 A filter would be a generic unsupervised transformation, so one could have an arbitrary number of these.   Or maybe a ufilter and a sfilter, where the latter would require a class attribute name.  In any case, something of that sort, where a series of pipeline steps is specified flexibly rather than hard-coded is in the future for wekaMine.
