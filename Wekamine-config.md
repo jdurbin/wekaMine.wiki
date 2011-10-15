@@ -30,7 +30,7 @@ expand{
     eval = ['durbin.weka.FisherLDEval','weka.attributeSelection.InfoGainAttributeEval']
     search = ['weka.attributeSelection.Ranker']
 
-    classifier = ['weka.classifiers.functions.SMO -M -C {1,3,1} -L 0.0001 -P 1.0E-12 -N 0 -V -1 -W 1]
+    classifier = ['weka.classifiers.functions.SMO -M -C {1,3,1} -L 0.0001 -P 1.0E-12 -N 0 -V -1 -W 1']
 
     classAttribute = [PLATINUM_FREE_INTERVAL_MONTHS,TIMESurvival]
 
