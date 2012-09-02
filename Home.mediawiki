@@ -1,4 +1,4 @@
-= Other Documentation =
+=Other Documentation=
 In addition to this documentation, you should have a look at:
 
 * [[wekaMine FAQ]]  Frequently Asked Questions
