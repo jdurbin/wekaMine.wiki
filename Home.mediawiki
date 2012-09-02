@@ -3,7 +3,7 @@ In addition to this documentation, you should have a look at:
 
 * [[wekaMine FAQ]]  Frequently Asked Questions
 * [[wekaMine Config]] Documentation for the config file. 
-* [[wekaMine Cluster Jobs]] - Information about running big wekaMine batches on a cluster.
+* [[weka additions]] Additional algorithms that have been added to weka by wekaMine
 * [http://bayesianconspiracy.blogspot.com/ The Bayesian Conspiracy] blog also sometimes has posts about wekaMine related code. 
 
 =wekaMine=
@@ -29,7 +29,7 @@ wekaMine and wm* scripts can work off of the''' [[wekaMine Config]]''' file that
 *'''wmClassify''': uses a wekaMine model to classify some set of new instances.   Will trim features to match feature subset in model and add features with missing values as needed to match the saved model.   Applies the discretization cutoffs derived in wmSaveModel.  
 *'''wmFilter''': applies an arbitrary weka filter to a tab file and outputs filtered tabfile.  Filters can include discretization, unsupervised attribute selection, normalization, and so on.  
 *'''wmSelectAttributes''': applies specified supervised attribute selection to input.   Can output reduced dataset and/or list of feature weights.  
-*[[csvsql]]:  Allows one to perform arbitrary sql statements on CSV files, including joins of related files.  Not specifically a wekaMine script, but useful for examining wekaMine csv outputs.
+*[https://github.com/jdurbin/durbinlib/wiki/csvsql csvsql]:  Allows one to perform arbitrary sql statements on CSV files, including joins of related files.  Not specifically a wekaMine script, but useful for examining wekaMine csv outputs.
 
 =Installation=
 
@@ -54,7 +54,7 @@ Install base scripts somewhere and add it to your path:
 mkdir source
 cd source
 git clone git://github.com/jdurbin/wekaMine.git
-export PATH=$PATH:source/wekaMine/
+export PATH=$PATH:wekaMine/
 </pre>
 
 = HOW TO Examples =
@@ -87,7 +87,7 @@ This will handle everything needed to perform cross-validated experiments, inclu
 wekaMine -d ./data/vijver2002.tab -i ./data/vijver2002.clinical.tab -c ./cfg/vijver2002.cfg -o results/vijver -k 20 > job.list 
 </pre>
 
-Each job will write to a separate .csv file which can then be concatenated into list if desired.  Additional details about running on cluster can be found here [[WekaMine_Cluster_Jobs]]
+Each job will write to a separate .csv file which can then be concatenated into list if desired. 
 
 == Saving (Training) a Model == 
 Once you've run an experiment to evaluate a range of models and parameters, you may want to pick out the best performing combination of algorithms and parameters and train an instance of that model to be used to classify new data.  One way to pick out the best model, the one with the highest ROC, is like:
