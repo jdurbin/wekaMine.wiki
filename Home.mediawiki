@@ -6,7 +6,7 @@ In addition to this documentation, you should have a look at:
 * [[wekaMine Cluster Jobs]] - Information about running big wekaMine batches on a cluster.
 * [http://bayesianconspiracy.blogspot.com/ The Bayesian Conspiracy] blog also sometimes has posts about wekaMine related code. 
 
-= wekaMine=
+=wekaMine=
 
 wekaMine is a collection of scripts, java library functions, and modifications to weka to enable large scale exploration of machine learning algorithms and their parameters.   While written for working with cancer genomics datasets, with the exception of the scripts that read to and from bio-integrator databases, wekaMine is not specific to cancer or genomics.    wekaMine can be used as a stand alone bulk pipeline (wekaMine), as a set of scripts that can be run individually (wmFilter, wmSelectAttributes, etc.).   wekaMine is also meant to be called as library functions from within java, groovy, or jython code (e.g. for a web service or to implement complex meta-classifier algorithms).  The major things wekaMine buys you compared to just using weka directly are:
 
@@ -15,23 +15,23 @@ wekaMine is a collection of scripts, java library functions, and modifications t
 * Standardized basic pipeline. 
 * '''Additional discretizers, attribute selectors, and other additions/improvements to Weka algorithms. ''' 
 * '''Per-sample and feature score outputs.''' 
-* Lots of sugar for [[wekaMineCoding | working with Weka from code.]]
+* Lots of sugar for working with Weka from code.
 * A way to save serialized models, including feature selections, and use them automatically with new data.
 
-Writing a wrapper, or allowing me to write one for you, for some non-weka or non-java algorithm also buys you lots of functionality, such as the ability to easily try your algorithm in various meta-algorithms, including classifier driven feature selection search, boosting algorithms, bagging, and so on, all for free once wrapped.    Wrapping non-java classifiers to be used by wekaMine is much easier than it sounds, so please contact me (kdurbin@ucsc.edu) before deciding it isn't worth the effort.
+Writing a wrapper for some non-weka or non-java algorithm also buys you lots of functionality, such as the ability to easily try your algorithm in various meta-algorithms, including classifier driven feature selection search, boosting algorithms, bagging, and so on, all for free once wrapped.   
 
-= wm scripts = 
+=wm scripts= 
 
 wekaMine and wm* scripts can work off of the''' [[wekaMine Config]]''' file that specifies the algorithms used, class attributes, and other details.   '''All scripts will print out help with the -h option.''' That is the best place to look for the full set of options. 
 
-; wekaMine: a stand-alone pipeline to evaluate all the combinations of attribute selectors, classifiers, etc.,  specified in the config file.  Outputs three files: summary performance measures (one line per experiment), feature scores (one line per experiment), and per sample classifications (one line per experiment).    Note that discretization, attribute selection, etc. are bundled into this script.  wekaMineDiscretize, etc. are purely for unbundling these steps for various purposes.  wekaMine generates a list of cluster jobs with -k option. 
-; wmSaveModel (will be changed to wmTrain): creates and saves a classifier model for use in classifying future instances.   Can save model based on config file, or from a line from the summary performance measures file (i.e. so you can create a model based on the best classifier from a big experiment).   Model knows about the subset of attributes reported from feature selection and discretization cutoffs (either manually supplied or computed).  With -T option, wmSaveModel can automatically pick the top model out of a results file and build that model. 
-; wmClassify: uses a wekaMine model to classify some set of new instances.   Will trim features to match feature subset in model and add features with missing values as needed to match the saved model.   Applies the discretization cutoffs derived in wmSaveModel.  
-; wmFilter: applies an arbitrary weka filter to a tab file and outputs filtered tabfile.  Filters can include discretization, unsupervised attribute selection, normalization, and so on.  
-; wmSelectAttributes: applies specified supervised attribute selection to input.   Can output reduced dataset and/or list of feature weights.  
-; [[csvsql]]:  Allows one to perform arbitrary sql statements on CSV files, including joins of related files.  Not specifically a wekaMine script, but useful for examining wekaMine csv outputs.
+*'''wekaMine''': a stand-alone pipeline to evaluate all the combinations of attribute selectors, classifiers, etc.,  specified in the config file.  Outputs three files: summary performance measures (one line per experiment), feature scores (one line per experiment), and per sample classifications (one line per experiment).    Note that discretization, attribute selection, etc. are bundled into this script.  wekaMineDiscretize, etc. are purely for unbundling these steps for various purposes.  wekaMine generates a list of cluster jobs with -k option. 
+*'''wmSaveModel''': creates and saves a classifier model for use in classifying future instances.   Can save model based on config file, or from a line from the summary performance measures file (i.e. so you can create a model based on the best classifier from a big experiment).   Model knows about the subset of attributes reported from feature selection and discretization cutoffs (either manually supplied or computed).  With -T option, wmSaveModel can automatically pick the top model out of a results file and build that model. 
+*'''wmClassify''': uses a wekaMine model to classify some set of new instances.   Will trim features to match feature subset in model and add features with missing values as needed to match the saved model.   Applies the discretization cutoffs derived in wmSaveModel.  
+*'''wmFilter''': applies an arbitrary weka filter to a tab file and outputs filtered tabfile.  Filters can include discretization, unsupervised attribute selection, normalization, and so on.  
+*'''wmSelectAttributes''': applies specified supervised attribute selection to input.   Can output reduced dataset and/or list of feature weights.  
+*[[csvsql]]:  Allows one to perform arbitrary sql statements on CSV files, including joins of related files.  Not specifically a wekaMine script, but useful for examining wekaMine csv outputs.
 
-= Installation =
+=Installation=
 
 Installation is in three parts:  setup environment variables, clone [[durbinlib]] from github, clone wekaMine scripts from github.
 
