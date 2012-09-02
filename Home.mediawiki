@@ -3,7 +3,8 @@ In addition to this documentation, you should have a look at:
 
 * [[wekaMine FAQ]]  Frequently Asked Questions
 * [[wekaMine Config]] Documentation for the config file. 
-* [[wekaMine Cluster Jobs]] - Information about running big wekaMine batches on the cluster.
+* [[wekaMine Cluster Jobs]] - Information about running big wekaMine batches on a cluster.
+* [http://bayesianconspiracy.blogspot.com/ The Bayesian Conspiracy] blog also sometimes has posts about wekaMine related code. 
 
 = wekaMine=
 
