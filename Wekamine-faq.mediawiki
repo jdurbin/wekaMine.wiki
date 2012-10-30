@@ -73,3 +73,7 @@ Note that wmFilter is for unsupervised transformations (including but not limite
 == If wmAttributeSelection and wmSaveModel are given the same model desription, will they train on the same features? ==
 
 If wmAttributeSelection is used a a pre-processing step before calling wmSaveModel, it will produe the same results as running wmSaveModel with the attribute selection as part of it's model description.   That is, you have two choices for attribute selection here.  Generate a new attribute-selected data file and pass that to wmSaveModel with no attribute seletion specified for wmSaveModel, or pass the full data file to wmSaveModel and specify the attribute selection in it's config (or line).   Either way should have same result.
+
+== What determines which class attribute value will be reported in the summary.csv output? ==
+It is determined by sort order of the class attribute value name.  The output reports the confusion matrix relative to classAttribute.value(1) (for binary class attributes there are two indices possible: 0,1.  I chose 1 early on because of uncertainty about whether the values were 1 based or 0 based, and it persists
+out of momentum).  Which attribute value is value(1) is determined by the sort order of the labels. 
