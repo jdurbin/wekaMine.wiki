@@ -1,5 +1,5 @@
 == About ==
-wekaMine is a collection of command line scripts for performing machine learning experiments but also a library of functions meant to make it easier to write code that uses Weka.  This is a quick and dirty reference guide to some of the programming idioms used. 
+wekaMine is a collection of command line scripts for performing machine learning experiments but also a library of functions meant to make it easier to write code that uses Weka from Groovy or Java.  This is a quick and dirty reference guide to some of the programming idioms used. 
 
 == WekaAdditions ==
 
