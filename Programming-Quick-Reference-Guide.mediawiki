@@ -16,8 +16,27 @@ instances.each{instance->
 }
 </pre>
 
-Get all the attribute names, and get all the values for a named attribute:
+Access an instance by index or name using [] notation:
+<pre>
+myinstance = instances[5]
+myinstance = instances['Sample223']
 </pre>
+
+Access an attribute value by index or name using [] notation:
+<pre>
+myattributeValue = myinstance[3]
+myattributeValue = myinstance['TP53']
+</pre>
+
+These can be combined into a double bracket notation to get a specific attribute of a specific instance:
+<pre>
+myattributeValue = instances[5][3]
+myattributeValue = instances[5]['TP53']
+myattributeValue = instances['Sample234']['TP53']
+</pre>
+
+Get all the attribute names, and get all the values for a named attribute:
+<pre>
 attributeNames = instances.attributeNames()
 attributeValues = instances.attributeValues("tumor_stage")
 </pre>
@@ -32,4 +51,10 @@ Get a list of the values for a given instance:
 sample5Values = instances.instanceValues("Sample5")
 </pre>
  
+Get a list of instance indexes from a list of instance names.  First version needs an explicit 
+list as input, the second any collection which will be treated as a set (order not defined):
+<pre>
+indexList = instances.nameListToIndexList(nameList)
+indexList = instances.nameSetToIndexList(nameCollection)
+</pre>
 
