@@ -7,11 +7,29 @@ Reading instances from a file in the general case and when you know the data is 
  Instances instances = WekaMine.readFromTable(fileName)
  Instances instances = WekaMine.readNumericFromTable(fileName)
 
-Some things you can do with instances (Groovy syntax sugar): 
- instances.each{instance->
-  // do something with instance
- }
- 
- attributeValues = instances.attributeValues()
+Some things you can do with instances (Groovy syntax sugar). 
 
+Iterate over instances:
+<pre>
+instances.each{instance->
+ // do something with instance
+}
+</pre>
+
+Get all the attribute names, and get all the values for a named attribute:
+</pre>
+attributeNames = instances.attributeNames()
+attributeValues = instances.attributeValues("tumor_stage")
+</pre>
+
+Set the class using the attribute name (vs index as in Weka):
+<pre>
+instances.setClassName("survival_days")
+</pre>
+
+Get a list of the values for a given instance:
+<pre>
+sample5Values = instances.instanceValues("Sample5")
+</pre>
  
+
