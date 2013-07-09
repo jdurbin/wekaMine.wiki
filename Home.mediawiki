@@ -4,7 +4,7 @@ In addition to this documentation, you should have a look at:
 * [[wekaMine FAQ]]  Frequently Asked Questions
 * [[wekaMine Config]] Documentation for the config file. 
 * [[weka additions]] Additional algorithms that have been added to weka by wekaMine
-* [[Programming-Quick-Reference-Guide]] Guide to using wekaMine programatically. 
+* [[Programming Quick Reference Guide]] Guide to using wekaMine programatically. 
 * [http://bayesianconspiracy.blogspot.com/ The Bayesian Conspiracy] blog also sometimes has posts about wekaMine related code. 
 
 =wekaMine=
