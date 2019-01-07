@@ -150,10 +150,9 @@ params{
 }
 ```
 ### Future improvements ###
-Pretty soon I plan to make changes to the code to eliminate the need to put quotes around every list entry, since that's kind of a pain.  
+Eliminate the need to put quotes around every list entry, since that's kind of a pain.  
 
-There is also a fair chance that the params{} section will go away because I'd like the parameters to be per/experiment values too.  However, to keep the experiment spec from growing into an even longer list of obligatory terms, I'll probably replace the experiment line with key-value map so that you can include just the things you use and 
-in any order.  Something like:
+There is also a fair chance that the params{} section will go away because I'd like the parameters to be per/experiment values too.  However, to keep the experiment spec from growing into an even longer list of obligatory terms, I'll probably replace the experiment line with key-value map so that you can include just the things you use and in any order.  Something like:
 
 ```groovy
  cvFolds = ['5','10']
